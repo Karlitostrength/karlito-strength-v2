@@ -1,11 +1,33 @@
 {
   "rewrites": [
-    { "source": "/ebook", "destination": "/ebook/index.html" },
-    { "source": "/en/ebook", "destination": "/en/ebook/index.html" },
-    { "source": "/((?!api/).*)", "destination": "/index.html" }
+    {
+      "source": "/ebook",
+      "destination": "/ebook/index.html"
+    },
+    {
+      "source": "/pl/ebook",
+      "destination": "/pl/ebook/index.html"
+    },
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/index.html"
+    }
   ],
   "crons": [
-    { "path": "/api/daily?mode=morning", "schedule": "0 7 * * *" },
-    { "path": "/api/daily?mode=evening", "schedule": "0 18 * * *" }
+    {
+      "path": "/api/daily?mode=morning",
+      "schedule": "0 7 * * *"
+    },
+    {
+      "path": "/api/daily?mode=evening",
+      "schedule": "0 18 * * *"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/en/ebook",
+      "destination": "/ebook",
+      "permanent": false
+    }
   ]
 }

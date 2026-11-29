@@ -1,11 +1,11 @@
-# Generuje public/ebook/index.html (PL) i public/en/ebook/index.html (EN).
+# Generuje public/ebook/index.html (EN, domyślna) i public/pl/ebook/index.html (PL).
 import os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 T = {
  "pl": dict(lang="pl", title="Droga Karlita — darmowy e-book z treningami z kettlebell",
   desc="20 treningów z odważnikiem w 20 minut. Bonus: 12 tygodni do pierwszego pięcioboju. Za darmo, PDF po polsku.",
-  switch='<a href="/en/ebook">English</a>', kicker="Darmowy e-book · PDF",
+  switch='<a href="/ebook?lang=en" onclick="try{localStorage.setItem(\'ks_lang\',\'en\')}catch(e){}">English</a>', kicker="Darmowy e-book · PDF",
   h1='Droga<br><span>Karlita</span>', sub="Kettlowe treningi w 20 minut",
   lead="20 treningów z odważnikiem — od pierwszego swingu do wytrzymałości siłowej. Bonus: 12 tygodni do pierwszego pięcioboju.",
   email="Twój e-mail", consent="Chcę dostać też 4 krótkie maile od Karola: historię, najczęstsze błędy i propozycję dalszej współpracy. Wypiszesz się jednym kliknięciem.",
@@ -22,7 +22,7 @@ T = {
   foot="© Karlito Strength · Londyn"),
  "en": dict(lang="en", title="Karlito's Way — free kettlebell workouts e-book",
   desc="20 kettlebell workouts in 20 minutes. Bonus: 12 weeks to your first pentathlon. Free PDF.",
-  switch='<a href="/ebook">Polski</a>', kicker="Free e-book · PDF",
+  switch='<a href="/pl/ebook" onclick="try{localStorage.setItem(\'ks_lang\',\'pl\')}catch(e){}">Polski</a>', kicker="Free e-book · PDF",
   h1="Karlito's<br><span>Way</span>", sub="Kettlebell workouts in 20 minutes",
   lead="20 kettlebell workouts — from your first swing to strength endurance. Bonus: 12 weeks to your first pentathlon.",
   email="Your email", consent="I'd also like 4 short emails from Karol: his story, the most common mistakes and an offer to keep training together. Unsubscribe in one click.",
@@ -40,7 +40,7 @@ T = {
 }
 
 HTML = """<!doctype html><html lang="{lang}"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">{detect}
 <title>{title}</title><meta name="description" content="{desc}">
 <meta property="og:title" content="{title}"><meta property="og:description" content="{desc}">
 <meta property="og:image" content="https://www.karlitostrength.com/ebook/img/{img}_p1.jpg">
@@ -102,11 +102,15 @@ f.addEventListener('submit',async e=>{{e.preventDefault();err.style.display='non
 }});
 </script></body></html>"""
 
+DETECT = ('<script>(function(){{try{{var q=new URLSearchParams(location.search);'
+ 'if(q.get("lang")==="en")return;var c=localStorage.getItem("ks_lang");if(c==="en")return;'
+ 'if(c==="pl"||(navigator.language||"").toLowerCase().indexOf("pl")===0)location.replace("/pl/ebook"+location.search)}}catch(e){{}}}})()</script>')
 for lang, d in T.items():
     d = dict(d)
+    d["detect"] = DETECT.replace("{{","{").replace("}}","}") if lang == "en" else ""
     d["what_li"] = "".join(f"<li>{x}</li>" for x in d.pop("what"))
     d["who_p"] = "".join(f"<p>{x}</p>" for x in d.pop("who"))
-    path = os.path.join(ROOT, "public", "ebook" if lang == "pl" else "en/ebook", "index.html")
+    path = os.path.join(ROOT, "public", "pl/ebook" if lang == "pl" else "ebook", "index.html")
     os.makedirs(os.path.dirname(path), exist_ok=True)
     open(path, "w", encoding="utf-8").write(HTML.format(**d))
     print(path)

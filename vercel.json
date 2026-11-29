@@ -1,5 +1,7 @@
 {
   "rewrites": [
+    { "source": "/ebook", "destination": "/ebook/index.html" },
+    { "source": "/en/ebook", "destination": "/en/ebook/index.html" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ],
   "crons": [

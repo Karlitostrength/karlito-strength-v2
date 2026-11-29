@@ -8,6 +8,8 @@
 // Zmienne w Vercel (bez VITE_): SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, CRON_SECRET,
 // APP_URL, RESEND_API_KEY. Opcjonalnie: EMAIL_FROM, EMAIL_REPLY_TO.
 
+import { runSequence } from "./_ebook.js";
+
 const SB_URL = (process.env.SUPABASE_URL || "").replace(/\/$/, "");
 const SB_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
 const RESEND_KEY = process.env.RESEND_API_KEY || "";
@@ -214,10 +216,16 @@ export default async function handler(req, res) {
     }
     if (done.length) await rpc("ks_mark_sent", { p_items: done });
 
+    // seria maili e-booka (osobno, żeby błąd nie zatrzymał reszty)
+    if (mode === "morning") {
+      try { out.ebook = await runSequence(); } catch (e) { out.ebook = { error: e.message }; }
+    }
+
     // podsumowanie dla Karola
     if (mode === "morning") {
       const c = data.coach || {};
       const parts = [];
+      if (out.ebook?.sent) parts.push(`📘 ${out.ebook.sent} e-book emails`);
       if (c.pending_count) parts.push(`💷 ${c.pending_count} waiting for payment (${gbp(c.pending_total)})`);
       if (out.autolog) parts.push(`✓ ${out.autolog} sessions logged`);
       if (out.plan_orders) parts.push(`📅 ${out.plan_orders} plan payments created`);

@@ -46,7 +46,7 @@ const MAILS = {
     2: {
       subject: "Jak zacząłem z kettlami",
       body: `<p>Cześć,</p>
-<p>z kettlami zaczynałem od hardstyle’u. Później ukończyłem wyzwanie Top Team Polska, a mój pierwszy trener z Kielc, Kacper, zaraził mnie pięciobojem.</p>
+<p>z kettlami zaczynałem od hardstyle’u. Później ukończyłem wyzwanie Top Team Polska i wciągnął mnie pięciobój.</p>
 <p>Mój pierwszy pełny pięciobój to było około 1200–1300 punktów — i myślałem, że umrę. W 2026 roku na Mistrzostwach Świata w Edynburgu zrobiłem ponad 2000.</p>
 <p>Nie było w tym żadnej tajemnicy. Powtórzenia, czas i cierpliwość. Ten sam proces zaczynasz teraz z tym PDF-em.</p>`,
       cta: "Otwórz PDF",
@@ -88,7 +88,7 @@ const MAILS = {
     2: {
       subject: "How I started with kettlebells",
       body: `<p>Hi,</p>
-<p>I started with hardstyle. Later I completed the Top Team Polska challenge, and my first coach from Kielce, Kacper, got me hooked on the pentathlon.</p>
+<p>I started with hardstyle. Later I completed the Top Team Polska challenge and got hooked on the pentathlon.</p>
 <p>My first full pentathlon was around 1200–1300 points — and I thought I was going to die. In 2026, at the World Championships in Edinburgh, I scored over 2000.</p>
 <p>There was no secret to it. Reps, time and patience. You're starting the same process now with this PDF.</p>`,
       cta: "Open the PDF",

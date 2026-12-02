@@ -21,11 +21,12 @@ export default async function handler(req, res) {
   const email = String(b.email || "").trim().toLowerCase().slice(0, 200);
   if (!EMAIL_RE.test(email)) return res.status(400).json({ error: "email" });
   const lang = b.lang === "en" ? "en" : "pl";
+  const name = String(b.name || "").replace(/\s+/g, " ").trim().slice(0, 80) || null;
   const source = String(b.source || "").slice(0, 40) || null;
   const ig = String(b.ig || "").trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/^@/, "").replace(/[/?#].*$/, "").toLowerCase().replace(/[^a-z0-9._]/g, "").slice(0, 30) || null;
 
   try {
-    await signup({ email, lang, consent: !!b.consent, source, instagram: ig });
+    await signup({ email, lang, consent: !!b.consent, source, instagram: ig, name });
     return res.status(200).json({ ok: true });
   } catch (e) {
     console.error("ebook signup", e);

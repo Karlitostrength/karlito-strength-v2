@@ -142,7 +142,10 @@ export function buildMail(lead, n) {
   const lang = lead.lang === "en" ? "en" : "pl";
   const m = MAILS[lang][n];
   const unsub = `${APP_URL}/api/ebook?unsub=${lead.unsub_token}`;
-  return { subject: m.subject, html: layout(lang, m.body, m.cta, unsub), unsub };
+  const first = String(lead.name || "").trim().split(/\s+/)[0];
+  let body = m.body;
+  if (first) body = body.replace(/^<p>(Cześć|Hi),<\/p>/, (_, w) => `<p>${w} ${esc(first.charAt(0).toUpperCase() + first.slice(1))},</p>`);
+  return { subject: m.subject, html: layout(lang, body, m.cta, unsub), unsub };
 }
 
 export async function sendMail(to, { subject, html, unsub }) {
@@ -162,7 +165,7 @@ export async function sendMail(to, { subject, html, unsub }) {
 const addDays = (d) => new Date(Date.now() + d * 86400000).toISOString();
 
 // zapis z formularza → mail 1 od razu
-export async function signup({ email, lang, consent, source, instagram }) {
+export async function signup({ email, lang, consent, source, instagram, name }) {
   const found = await rest(`ebook_leads?select=*&email=eq.${encodeURIComponent(email)}&limit=1`);
   let lead = found?.[0];
   const now = new Date().toISOString();
@@ -171,15 +174,21 @@ export async function signup({ email, lang, consent, source, instagram }) {
     let ins;
     try {
       ins = await rest("ebook_leads", { method: "POST", headers: { Prefer: "return=representation" },
-        body: JSON.stringify(instagram ? { ...row, instagram } : row) });
+        body: JSON.stringify({ ...row, ...(instagram ? { instagram } : {}), ...(name ? { name } : {}) }) });
     } catch (err) {
-      if (!instagram) throw err; // kolumna instagram mogła jeszcze nie powstać: zapisz bez niej
+      if (!instagram && !name) throw err; // kolumny instagram/name mogły jeszcze nie powstać: zapisz bez nich
       ins = await rest("ebook_leads", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify(row) });
     }
     lead = ins[0];
-  } else if (instagram && !lead.instagram) {
-    try { await rest(`ebook_leads?id=eq.${lead.id}`, { method: "PATCH", body: JSON.stringify({ instagram, updated_at: now }) }); } catch (_) {}
+  } else {
+    const upd = {};
+    if (instagram && !lead.instagram) upd.instagram = instagram;
+    if (name && !lead.name) upd.name = name;
+    if (Object.keys(upd).length) {
+      try { await rest(`ebook_leads?id=eq.${lead.id}`, { method: "PATCH", body: JSON.stringify({ ...upd, updated_at: now }) }); Object.assign(lead, upd); } catch (_) {}
+    }
   }
+  if (lead && !lead.name && name) lead.name = name;
   if (lead && consent && !lead.consent_series) {
     await rest(`ebook_leads?id=eq.${lead.id}`, { method: "PATCH",
       body: JSON.stringify({ consent_series: true, consent_at: now, unsubscribed_at: null, updated_at: now }) });

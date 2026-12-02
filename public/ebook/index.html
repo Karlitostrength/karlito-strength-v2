@@ -19,7 +19,7 @@ h1{font-family:Anton;font-weight:400;font-size:clamp(56px,11vw,112px);line-heigh
 h1 span{color:var(--red)} .sub{font-family:Anton;font-size:24px;text-transform:uppercase;letter-spacing:.5px}
 .lead{color:#ddd6cb;border-left:4px solid var(--red);padding-left:12px;margin-top:14px;max-width:520px}
 form{background:#fff;color:var(--ink);border-radius:10px;padding:22px}
-input[type=email],input[name=ig]{width:100%;font:inherit;padding:14px;border:1.5px solid var(--line);border-radius:6px;margin-bottom:12px}
+input[type=email],input[name=ig],input[name=name]{width:100%;font:inherit;padding:14px;border:1.5px solid var(--line);border-radius:6px;margin-bottom:12px}
 label.c{display:flex;gap:10px;font-size:13px;color:#444;margin-bottom:14px;align-items:flex-start} label.c input{margin-top:3px;width:18px;height:18px;flex:none}
 button{width:100%;font-family:Anton;font-size:20px;letter-spacing:1px;text-transform:uppercase;background:var(--red);color:#fff;border:0;border-radius:6px;padding:14px;cursor:pointer}
 button[disabled]{opacity:.6} .priv{font-size:11.5px;color:var(--mute);margin:10px 0 0}
@@ -37,12 +37,13 @@ footer{padding:26px 0;font-size:12px;color:var(--mute);text-align:center}
 <header class="hero"><div class="top"><span>Karlito Strength</span><a href="/pl/ebook" onclick="try{localStorage.setItem('ks_lang','pl')}catch(e){}">Polski</a></div>
 <div class="wrap"><div><div class="kicker">Free e-book · PDF</div><h1>Karlito's<br><span>Way</span></h1><div class="sub">Kettlebell workouts in 20 minutes</div><p class="lead">20 kettlebell workouts for busy people — 20 minutes, one kettlebell, at home or in the garden. Bonus: 12 weeks to your first pentathlon.</p></div>
 <div id="f"><form id="form" novalidate>
+<input type="text" name="name" placeholder="Full name" required autocomplete="name" maxlength="80">
 <input type="email" name="email" placeholder="Your email" required autocomplete="email">
 <input type="text" name="ig" placeholder="Your Instagram (optional), e.g. @yourprofile" autocomplete="off" autocapitalize="off" maxlength="60">
 <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off">
 <label class="c"><input type="checkbox" name="consent"><span>Yes, send me 4 short emails too: how I started, the 2 most common mistakes, tips to get going and how we could train together. Unsubscribe in one click.</span></label>
-<button type="submit">Send me the PDF</button><div class="err" id="err">Something went wrong. Check your email address and try again.</div>
-<p class="priv">Your email is only used to send the PDF and, if you tick the box, the email series. Add your Instagram if you'd like me to know who to thank. I never sell or share your details.</p></form></div></div></header>
+<button type="submit">Send me the PDF</button><div class="err" id="err">Something went wrong. Check your name and email address and try again.</div>
+<p class="priv">Your name and email are only used to send the PDF and, if you tick the box, the email series. Add your Instagram if you'd like me to know who to thank. I never sell or share your details.</p></form></div></div></header>
 <section><div class="wrap"><h2>What you get</h2><ul class="what"><li>20 workouts of 15–30 minutes — three levels, from beginner to advanced</li><li>A video for every workout — tap the QR code and see how it's done</li><li>Bonus: a 12-week programme for your first pentathlon, with my lifts from the World Championships</li><li>One kettlebell and one square metre — train at home, in the garden or at the gym</li></ul></div></section>
 <section style="background:#fff"><div class="wrap who"><img src="/ebook/img/portret.jpg" alt="Karol Przybycień"><div><h2>Who I am</h2><p>Hi, I'm Karol — a kettlebell enthusiast and a personal trainer in London.</p><p>I started with the hardstyle method, then completed the Top Team Polska kettlebell challenge. My first coach from Kielce got me hooked on the pentathlon. Today I coach people in person at Strength Society in South Wimbledon and online.</p><p>Someone once showed me this kind of training and got me hooked. Now I want to pass it on.</p></div></div></section>
 <section><div class="wrap"><h2>Take a look inside</h2><div class="peek"><img src="/ebook/img/EN_p1.jpg" alt=""><img src="/ebook/img/EN_p12.jpg" alt=""><img src="/ebook/img/EN_p34.jpg" alt=""></div>
@@ -52,10 +53,10 @@ footer{padding:26px 0;font-size:12px;color:var(--mute);text-align:center}
 const f=document.getElementById('form'),err=document.getElementById('err');
 const src=new URLSearchParams(location.search).get('src')||new URLSearchParams(location.search).get('utm_source')||'';
 f.addEventListener('submit',async e=>{e.preventDefault();err.style.display='none';
- const b=f.querySelector('button');const email=f.email.value.trim();
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){err.style.display='block';return}
+ const b=f.querySelector('button');const email=f.email.value.trim();const nm=f.name.value.trim();
+ if(nm.length<2||!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){err.style.display='block';return}
  b.disabled=true;b.textContent='Sending…';
- try{const r=await fetch('/api/ebook',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,lang:'en',consent:f.consent.checked,ig:f.ig.value.trim(),source:src,website:f.website.value})});
+ try{const r=await fetch('/api/ebook',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:nm,email,lang:'en',consent:f.consent.checked,ig:f.ig.value.trim(),source:src,website:f.website.value})});
   if(!r.ok)throw 0;
   document.getElementById('f').innerHTML='<div style="background:#fff;color:#141414;border-radius:10px;padding:22px" class="ok"><h3>Done — check your inbox.</h3><p>Your PDF is on its way. Can't see it? Check your Promotions or Spam folder.</p></div>';
  }catch(_){b.disabled=false;b.textContent='Send me the PDF';err.style.display='block'}

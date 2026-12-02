@@ -19,7 +19,7 @@ h1{font-family:Anton;font-weight:400;font-size:clamp(56px,11vw,112px);line-heigh
 h1 span{color:var(--red)} .sub{font-family:Anton;font-size:24px;text-transform:uppercase;letter-spacing:.5px}
 .lead{color:#ddd6cb;border-left:4px solid var(--red);padding-left:12px;margin-top:14px;max-width:520px}
 form{background:#fff;color:var(--ink);border-radius:10px;padding:22px}
-input[type=email],input[name=ig]{width:100%;font:inherit;padding:14px;border:1.5px solid var(--line);border-radius:6px;margin-bottom:12px}
+input[type=email],input[name=ig],input[name=name]{width:100%;font:inherit;padding:14px;border:1.5px solid var(--line);border-radius:6px;margin-bottom:12px}
 label.c{display:flex;gap:10px;font-size:13px;color:#444;margin-bottom:14px;align-items:flex-start} label.c input{margin-top:3px;width:18px;height:18px;flex:none}
 button{width:100%;font-family:Anton;font-size:20px;letter-spacing:1px;text-transform:uppercase;background:var(--red);color:#fff;border:0;border-radius:6px;padding:14px;cursor:pointer}
 button[disabled]{opacity:.6} .priv{font-size:11.5px;color:var(--mute);margin:10px 0 0}
@@ -37,12 +37,13 @@ footer{padding:26px 0;font-size:12px;color:var(--mute);text-align:center}
 <header class="hero"><div class="top"><span>Karlito Strength</span><a href="/ebook?lang=en" onclick="try{localStorage.setItem('ks_lang','en')}catch(e){}">English</a></div>
 <div class="wrap"><div><div class="kicker">Darmowy e-book · PDF</div><h1>Droga<br><span>Karlita</span></h1><div class="sub">Kettlowe treningi w 20 minut</div><p class="lead">20 treningów z odważnikiem dla zajętych — 20 minut, jeden kettlebell, dom albo ogród. Bonus: 12 tygodni do pierwszego pięcioboju.</p></div>
 <div id="f"><form id="form" novalidate>
+<input type="text" name="name" placeholder="Imię i nazwisko" required autocomplete="name" maxlength="80">
 <input type="email" name="email" placeholder="Twój e-mail" required autocomplete="email">
 <input type="text" name="ig" placeholder="Twój Instagram (opcjonalnie), np. @twojprofil" autocomplete="off" autocapitalize="off" maxlength="60">
 <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off">
 <label class="c"><input type="checkbox" name="consent"><span>Tak, wyślij mi też 4 krótkie maile: jak zaczynałem, 2 najczęstsze błędy, wskazówki na start i jak możemy trenować razem. Wypiszesz się jednym kliknięciem.</span></label>
-<button type="submit">Wyślij mi PDF</button><div class="err" id="err">Coś poszło nie tak. Sprawdź adres e-mail i spróbuj jeszcze raz.</div>
-<p class="priv">Twój e-mail służy tylko do wysłania PDF-a i, jeśli zaznaczysz, serii maili. Instagram podajesz, jeśli chcesz, żebym wiedział, komu podziękować. Nie sprzedaję i nie udostępniam danych.</p></form></div></div></header>
+<button type="submit">Wyślij mi PDF</button><div class="err" id="err">Coś poszło nie tak. Sprawdź imię i adres e-mail i spróbuj jeszcze raz.</div>
+<p class="priv">Twoje imię i e-mail służą tylko do wysłania PDF-a i, jeśli zaznaczysz, serii maili. Instagram podajesz, jeśli chcesz, żebym wiedział, komu podziękować. Nie sprzedaję i nie udostępniam danych.</p></form></div></div></header>
 <section><div class="wrap"><h2>Co dostajesz</h2><ul class="what"><li>20 treningów po 15–30 minut — trzy poziomy, od początkującego do zaawansowanego</li><li>Wideo do każdego treningu — kliknij kod QR i zobacz, jak to wygląda</li><li>Bonus: 12-tygodniowy program pod pierwszy pięciobój, z moimi nagraniami z Mistrzostw Świata</li><li>Jeden odważnik i metr kwadratowy — trenujesz w domu, w ogrodzie albo na siłowni</li></ul></div></section>
 <section style="background:#fff"><div class="wrap who"><img src="/ebook/img/portret.jpg" alt="Karol Przybycień"><div><h2>Kim jestem</h2><p>Cześć, jestem Karol — entuzjasta kettli i trener personalny w Londynie.</p><p>Z kettlami zaczynałem od metody hardstyle, później ukończyłem kettlebellowe wyzwanie Top Team Polska. Mój pierwszy trener z Kielc zaraził mnie pięciobojem. Dziś trenuję ludzi na żywo w Strength Society w South Wimbledonie i online.</p><p>Kiedyś ktoś pokazał mi ten rodzaj treningu i mnie nim zaraził. Teraz chcę podać to dalej.</p></div></div></section>
 <section><div class="wrap"><h2>Zajrzyj do środka</h2><div class="peek"><img src="/ebook/img/PL_p1.jpg" alt=""><img src="/ebook/img/PL_p12.jpg" alt=""><img src="/ebook/img/PL_p34.jpg" alt=""></div>
@@ -52,10 +53,10 @@ footer{padding:26px 0;font-size:12px;color:var(--mute);text-align:center}
 const f=document.getElementById('form'),err=document.getElementById('err');
 const src=new URLSearchParams(location.search).get('src')||new URLSearchParams(location.search).get('utm_source')||'';
 f.addEventListener('submit',async e=>{e.preventDefault();err.style.display='none';
- const b=f.querySelector('button');const email=f.email.value.trim();
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){err.style.display='block';return}
+ const b=f.querySelector('button');const email=f.email.value.trim();const nm=f.name.value.trim();
+ if(nm.length<2||!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){err.style.display='block';return}
  b.disabled=true;b.textContent='Wysyłam…';
- try{const r=await fetch('/api/ebook',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,lang:'pl',consent:f.consent.checked,ig:f.ig.value.trim(),source:src,website:f.website.value})});
+ try{const r=await fetch('/api/ebook',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:nm,email,lang:'pl',consent:f.consent.checked,ig:f.ig.value.trim(),source:src,website:f.website.value})});
   if(!r.ok)throw 0;
   document.getElementById('f').innerHTML='<div style="background:#fff;color:#141414;border-radius:10px;padding:22px" class="ok"><h3>Gotowe — sprawdź skrzynkę.</h3><p>PDF jest już w drodze. Nie widzisz maila? Zajrzyj do folderu Oferty albo Spam.</p></div>';
  }catch(_){b.disabled=false;b.textContent='Wyślij mi PDF';err.style.display='block'}

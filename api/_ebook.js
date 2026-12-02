@@ -37,17 +37,17 @@ const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) =>
 const MAILS = {
   pl: {
     1: {
-      subject: "Droga Karlita — Twój PDF",
+      subject: "Droga Karlita: Twój PDF",
       body: `<p>Cześć,</p>
 <p>dzięki, że pobrałeś „Drogę Karlita”. PDF czeka pod przyciskiem niżej.</p>
-<p>Na start: weź jeden trening z poziomu „Początkujący”, zrób rozgrzewkę i daj znać, jak poszło — po prostu odpisz na tego maila. Czytam każdą odpowiedź.</p>`,
+<p>Na start: weź jeden trening z poziomu „Początkujący”, zrób rozgrzewkę i daj znać, jak poszło. Po prostu odpisz na tego maila. Czytam każdą odpowiedź.</p>`,
       cta: "Pobierz PDF",
     },
     2: {
       subject: "Jak zacząłem z kettlami",
       body: `<p>Cześć,</p>
 <p>z kettlami zaczynałem od hardstyle’u. Później ukończyłem wyzwanie Top Team Polska i wciągnął mnie pięciobój.</p>
-<p>Mój pierwszy pełny pięciobój to było około 1200–1300 punktów — i myślałem, że umrę. W 2026 roku na Mistrzostwach Świata w Edynburgu zrobiłem ponad 2000.</p>
+<p>Mój pierwszy pełny pięciobój to było około 1200–1300 punktów i myślałem, że umrę. W 2026 roku na Mistrzostwach Świata w Edynburgu zrobiłem ponad 2000, czyli normę mistrza sportu.</p>
 <p>Nie było w tym żadnej tajemnicy. Powtórzenia, czas i cierpliwość. Ten sam proces zaczynasz teraz z tym PDF-em.</p>`,
       cta: "Otwórz PDF",
     },
@@ -55,41 +55,41 @@ const MAILS = {
       subject: "Dwa błędy, które widzę najczęściej",
       body: `<p>Cześć,</p>
 <p>u ludzi, którzy zaczynają z odważnikiem, najczęściej widzę dwie rzeczy: za ciężki kettlebell i pośpiech.</p>
-<p>Technika przed ciężarem i czasem. Jak forma się sypie — koniec serii. A przy rwaniu: lepiej skończyć 1–2 powtórzenia wcześniej, niż zerwać odciski i być tydzień bez treningu.</p>
+<p>Technika przed ciężarem i czasem. Jak forma się sypie, kończysz serię. A przy rwaniu: lepiej skończyć 1–2 powtórzenia wcześniej, niż zerwać odciski i być tydzień bez treningu.</p>
 <p>Chcesz, żebym zerknął na twoją technikę? Nagraj 20 sekund swingu telefonem i odeślij na tego maila. Odpiszę, co poprawić.</p>`,
       cta: null,
     },
     4: {
       subject: "Chcesz iść dalej?",
       body: `<p>Cześć,</p>
-<p>PDF to zbiór treningów — wystarczy, żeby zacząć. Jeśli chcesz, żeby ktoś dobrał trening pod ciebie, mogę cię poprowadzić.</p>
-<p><b>START</b> — chcesz zacząć albo wrócić do formy. Trening na żywo w Strength Society w South Wimbledonie albo online, z każdego miejsca.</p>
-<p><b>ZAWODY</b> — chcesz wystartować. Przygotowanie do pierwszego pięcioboju.</p>
-<p>Odpisz na tego maila jednym słowem: START albo ZAWODY. Odpiszę osobiście.</p>`,
+<p>PDF to zbiór treningów. Wystarczy, żeby zacząć. Jeśli chcesz, żeby ktoś dobrał trening pod ciebie, mogę cię poprowadzić.</p>
+<p><b>START</b>: chcesz zacząć albo wrócić do formy. Trening na żywo w Strength Society w South Wimbledonie albo online, z każdego miejsca.</p>
+<p><b>ZAWODY</b>: chcesz wystartować. Przygotowanie do pierwszego pięcioboju.</p>
+<p>Odpisz na tego maila jednym słowem: START albo ZAWODY. Odpiszę osobiście. Z nowymi osobami startuję w styczniu.</p>`,
       cta: null,
     },
     5: {
       subject: "Ostatni mail z tej serii",
       body: `<p>Cześć,</p>
-<p>to ostatni mail z tej serii. PDF zostaje z tobą — wracaj do niego, kiedy chcesz.</p>
-<p>Jeśli chcesz ruszyć dalej, odpisz START albo ZAWODY. Jeśli nie teraz — też jest ok.</p>
+<p>to ostatni mail z tej serii. PDF zostaje z tobą. Wracaj do niego, kiedy chcesz.</p>
+<p>Jeśli chcesz ruszyć dalej, odpisz START albo ZAWODY. Jeśli nie teraz, też jest ok.</p>
 <p>Powodzenia z odważnikiem.</p>`,
       cta: "Twój PDF",
     },
   },
   en: {
     1: {
-      subject: "Karlito's Way — your PDF",
+      subject: "Karlito's Way: your PDF",
       body: `<p>Hi,</p>
 <p>thanks for downloading “Karlito's Way”. Your PDF is behind the button below.</p>
-<p>To start: pick one workout from the “Beginner” level, warm up and let me know how it went — just reply to this email. I read every reply.</p>`,
+<p>To start: pick one workout from the “Beginner” level, warm up and let me know how it went. Just reply to this email. I read every reply.</p>`,
       cta: "Download the PDF",
     },
     2: {
       subject: "How I started with kettlebells",
       body: `<p>Hi,</p>
 <p>I started with hardstyle. Later I completed the Top Team Polska challenge and got hooked on the pentathlon.</p>
-<p>My first full pentathlon was around 1200–1300 points — and I thought I was going to die. In 2026, at the World Championships in Edinburgh, I scored over 2000.</p>
+<p>My first full pentathlon was around 1200–1300 points and I thought I was going to die. In 2026, at the World Championships in Edinburgh, I scored over 2000, the Master of Sport standard.</p>
 <p>There was no secret to it. Reps, time and patience. You're starting the same process now with this PDF.</p>`,
       cta: "Open the PDF",
     },
@@ -97,24 +97,24 @@ const MAILS = {
       subject: "Two mistakes I see most often",
       body: `<p>Hi,</p>
 <p>with people starting out with a kettlebell, I most often see two things: a kettlebell that's too heavy, and rushing.</p>
-<p>Technique before load and time. When your form breaks down — the set is over. And with snatches: better to stop 1–2 reps early than tear your calluses and be out for a week.</p>
+<p>Technique before load and time. When your form breaks down, the set is over. And with snatches: better to stop 1–2 reps early than tear your calluses and be out for a week.</p>
 <p>Want me to look at your technique? Film 20 seconds of swings on your phone and reply to this email with it. I'll tell you what to fix.</p>`,
       cta: null,
     },
     4: {
       subject: "Want to go further?",
       body: `<p>Hi,</p>
-<p>The PDF is a collection of workouts — enough to get started. If you want training tailored to you, I can coach you.</p>
-<p><b>START</b> — you want to start or get back in shape. In person at Strength Society in South Wimbledon, London, or online from anywhere.</p>
-<p><b>COMPETE</b> — you want to compete. Preparation for your first pentathlon.</p>
-<p>Reply to this email with one word: START or COMPETE. I'll reply personally.</p>`,
+<p>The PDF is a collection of workouts. Enough to get started. If you want training tailored to you, I can coach you.</p>
+<p><b>START</b>: you want to start or get back in shape. In person at Strength Society in South Wimbledon, London, or online from anywhere.</p>
+<p><b>COMPETE</b>: you want to compete. Preparation for your first pentathlon.</p>
+<p>Reply to this email with one word: START or COMPETE. I'll reply personally. I'm taking on new people from January.</p>`,
       cta: null,
     },
     5: {
       subject: "Last email in this series",
       body: `<p>Hi,</p>
-<p>this is the last email in this series. The PDF stays with you — come back to it whenever you like.</p>
-<p>If you want to take the next step, reply START or COMPETE. If not now — that's fine too.</p>
+<p>this is the last email in this series. The PDF stays with you. Come back to it whenever you like.</p>
+<p>If you want to take the next step, reply START or COMPETE. If not now, that's fine too.</p>
 <p>Good luck with the kettlebell.</p>`,
       cta: "Your PDF",
     },

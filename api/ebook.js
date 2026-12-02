@@ -22,9 +22,10 @@ export default async function handler(req, res) {
   if (!EMAIL_RE.test(email)) return res.status(400).json({ error: "email" });
   const lang = b.lang === "en" ? "en" : "pl";
   const source = String(b.source || "").slice(0, 40) || null;
+  const ig = String(b.ig || "").trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/^@/, "").replace(/[/?#].*$/, "").toLowerCase().replace(/[^a-z0-9._]/g, "").slice(0, 30) || null;
 
   try {
-    await signup({ email, lang, consent: !!b.consent, source });
+    await signup({ email, lang, consent: !!b.consent, source, instagram: ig });
     return res.status(200).json({ ok: true });
   } catch (e) {
     console.error("ebook signup", e);

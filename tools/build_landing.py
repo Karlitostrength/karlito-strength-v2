@@ -10,7 +10,7 @@ T = {
   lead="20 treningów z odważnikiem dla zajętych — 20 minut, jeden kettlebell, dom albo ogród. Bonus: 12 tygodni do pierwszego pięcioboju.",
   email="Twój e-mail", consent="Chcę dostać też 4 krótkie maile od Karola: historię, najczęstsze błędy i propozycję dalszej współpracy. Wypiszesz się jednym kliknięciem.",
   btn="Wyślij mi PDF", sending="Wysyłam…", ok_h="Gotowe — sprawdź skrzynkę.", ok_p="PDF jest już w drodze. Nie widzisz maila? Zajrzyj do folderu Oferty albo Spam.",
-  err="Coś poszło nie tak. Sprawdź adres e-mail i spróbuj jeszcze raz.", privacy="Twój e-mail służy tylko do wysłania PDF-a i — jeśli zaznaczysz — serii maili. Nie sprzedaję i nie udostępniam adresów.",
+  err="Coś poszło nie tak. Sprawdź adres e-mail i spróbuj jeszcze raz.", ig="Twój Instagram (opcjonalnie), np. @twojprofil", privacy="Twój e-mail służy tylko do wysłania PDF-a i, jeśli zaznaczysz, serii maili. Instagram podajesz, jeśli chcesz, żebym wiedział, komu podziękować. Nie sprzedaję i nie udostępniam danych.",
   what_h="Co dostajesz", what=["20 treningów po 15–30 minut — trzy poziomy, od początkującego do zaawansowanego",
    "Wideo do każdego treningu — kliknij kod QR i zobacz, jak to wygląda",
    "Bonus: 12-tygodniowy program pod pierwszy pięciobój, z moimi nagraniami z Mistrzostw Świata",
@@ -27,7 +27,7 @@ T = {
   lead="20 kettlebell workouts for busy people — 20 minutes, one kettlebell, at home or in the garden. Bonus: 12 weeks to your first pentathlon.",
   email="Your email", consent="I'd also like 4 short emails from Karol: his story, the most common mistakes and an offer to keep training together. Unsubscribe in one click.",
   btn="Send me the PDF", sending="Sending…", ok_h="Done — check your inbox.", ok_p="Your PDF is on its way. Can't see it? Check your Promotions or Spam folder.",
-  err="Something went wrong. Check your email address and try again.", privacy="Your email is only used to send the PDF and — if you tick the box — the email series. I never sell or share addresses.",
+  err="Something went wrong. Check your email address and try again.", ig="Your Instagram (optional), e.g. @yourprofile", privacy="Your email is only used to send the PDF and, if you tick the box, the email series. Add your Instagram if you'd like me to know who to thank. I never sell or share your details.",
   what_h="What you get", what=["20 workouts of 15–30 minutes — three levels, from beginner to advanced",
    "A video for every workout — tap the QR code and see how it's done",
    "Bonus: a 12-week programme for your first pentathlon, with my lifts from the World Championships",
@@ -60,7 +60,7 @@ h1{{font-family:Anton;font-weight:400;font-size:clamp(56px,11vw,112px);line-heig
 h1 span{{color:var(--red)}} .sub{{font-family:Anton;font-size:24px;text-transform:uppercase;letter-spacing:.5px}}
 .lead{{color:#ddd6cb;border-left:4px solid var(--red);padding-left:12px;margin-top:14px;max-width:520px}}
 form{{background:#fff;color:var(--ink);border-radius:10px;padding:22px}}
-input[type=email]{{width:100%;font:inherit;padding:14px;border:1.5px solid var(--line);border-radius:6px;margin-bottom:12px}}
+input[type=email],input[name=ig]{{width:100%;font:inherit;padding:14px;border:1.5px solid var(--line);border-radius:6px;margin-bottom:12px}}
 label.c{{display:flex;gap:10px;font-size:13px;color:#444;margin-bottom:14px;align-items:flex-start}} label.c input{{margin-top:3px;width:18px;height:18px;flex:none}}
 button{{width:100%;font-family:Anton;font-size:20px;letter-spacing:1px;text-transform:uppercase;background:var(--red);color:#fff;border:0;border-radius:6px;padding:14px;cursor:pointer}}
 button[disabled]{{opacity:.6}} .priv{{font-size:11.5px;color:var(--mute);margin:10px 0 0}}
@@ -79,6 +79,7 @@ footer{{padding:26px 0;font-size:12px;color:var(--mute);text-align:center}}
 <div class="wrap"><div><div class="kicker">{kicker}</div><h1>{h1}</h1><div class="sub">{sub}</div><p class="lead">{lead}</p></div>
 <div id="f"><form id="form" novalidate>
 <input type="email" name="email" placeholder="{email}" required autocomplete="email">
+<input type="text" name="ig" placeholder="{ig}" autocomplete="off" autocapitalize="off" maxlength="60">
 <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off">
 <label class="c"><input type="checkbox" name="consent"><span>{consent}</span></label>
 <button type="submit">{btn}</button><div class="err" id="err">{err}</div>
@@ -95,7 +96,7 @@ f.addEventListener('submit',async e=>{{e.preventDefault();err.style.display='non
  const b=f.querySelector('button');const email=f.email.value.trim();
  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{{2,}}$/.test(email)){{err.style.display='block';return}}
  b.disabled=true;b.textContent='{sending}';
- try{{const r=await fetch('/api/ebook',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{email,lang:'{lang}',consent:f.consent.checked,source:src,website:f.website.value}})}});
+ try{{const r=await fetch('/api/ebook',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{email,lang:'{lang}',consent:f.consent.checked,ig:f.ig.value.trim(),source:src,website:f.website.value}})}});
   if(!r.ok)throw 0;
   document.getElementById('f').innerHTML='<div style="background:#fff;color:#141414;border-radius:10px;padding:22px" class="ok"><h3>{ok_h}</h3><p>{ok_p}</p></div>';
  }}catch(_){{b.disabled=false;b.textContent='{btn}';err.style.display='block'}}

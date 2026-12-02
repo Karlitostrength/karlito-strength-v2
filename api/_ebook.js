@@ -162,17 +162,25 @@ export async function sendMail(to, { subject, html, unsub }) {
 const addDays = (d) => new Date(Date.now() + d * 86400000).toISOString();
 
 // zapis z formularza → mail 1 od razu
-export async function signup({ email, lang, consent, source }) {
+export async function signup({ email, lang, consent, source, instagram }) {
   const found = await rest(`ebook_leads?select=*&email=eq.${encodeURIComponent(email)}&limit=1`);
   let lead = found?.[0];
   const now = new Date().toISOString();
   if (!lead) {
-    const ins = await rest("ebook_leads", {
-      method: "POST", headers: { Prefer: "return=representation" },
-      body: JSON.stringify({ email, lang, source, consent_series: !!consent, consent_at: consent ? now : null }),
-    });
+    const row = { email, lang, source, consent_series: !!consent, consent_at: consent ? now : null };
+    let ins;
+    try {
+      ins = await rest("ebook_leads", { method: "POST", headers: { Prefer: "return=representation" },
+        body: JSON.stringify(instagram ? { ...row, instagram } : row) });
+    } catch (err) {
+      if (!instagram) throw err; // kolumna instagram mogła jeszcze nie powstać: zapisz bez niej
+      ins = await rest("ebook_leads", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify(row) });
+    }
     lead = ins[0];
-  } else if (consent && !lead.consent_series) {
+  } else if (instagram && !lead.instagram) {
+    try { await rest(`ebook_leads?id=eq.${lead.id}`, { method: "PATCH", body: JSON.stringify({ instagram, updated_at: now }) }); } catch (_) {}
+  }
+  if (lead && consent && !lead.consent_series) {
     await rest(`ebook_leads?id=eq.${lead.id}`, { method: "PATCH",
       body: JSON.stringify({ consent_series: true, consent_at: now, unsubscribed_at: null, updated_at: now }) });
     lead.consent_series = true;

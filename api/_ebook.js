@@ -203,6 +203,25 @@ export async function runSequence(limit = 80) {
   return out;
 }
 
+
+// Statystyki do porannego powiadomienia (bez testowych zapisów Karola)
+export async function ebookStats() {
+  if (!SB_URL || !SB_KEY) return null;
+  const rows = await rest("ebook_leads?select=email,source,consent_series,unsubscribed_at,created_at&limit=10000") || [];
+  const real = rows.filter((r) => !/karolprzybycien91@gmail\.com/i.test(r.email || ""));
+  const since = Date.now() - 24 * 3600 * 1000;
+  const last = real.filter((r) => new Date(r.created_at).getTime() >= since);
+  const bySrc = {};
+  for (const r of last) { const k = r.source || "inne"; bySrc[k] = (bySrc[k] || 0) + 1; }
+  return {
+    new24: last.length,
+    bySource: Object.entries(bySrc).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(", "),
+    total: real.length,
+    consent: real.filter((r) => r.consent_series && !r.unsubscribed_at).length,
+    unsub: real.filter((r) => r.unsubscribed_at).length,
+  };
+}
+
 export async function unsubscribe(token) {
   if (!/^[0-9a-f-]{36}$/i.test(token || "")) return false;
   const r = await rest(`ebook_leads?unsub_token=eq.${token}`, { method: "PATCH",

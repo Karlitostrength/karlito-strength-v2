@@ -6,6 +6,18 @@ import { RanksCoachView } from "../components/RankComponents";
 import { CoachPackages } from "./CoachPackages";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 
+// Supabase zwraca domyślnie max 1000 wierszy — pobieramy wszystko stronami
+async function fetchAll(build) {
+  const out = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await build().range(from, from + 999);
+    if (error) throw error;
+    out.push(...(data || []));
+    if (!data || data.length < 1000) break;
+  }
+  return out;
+}
+
 export function CoachScreen() {
   const [clients, setClients]           = useState([]);
   const [workouts, setWorkouts]         = useState([]);
@@ -62,13 +74,13 @@ export function CoachScreen() {
     try {
       const { data: profiles } = await supabase.from("profiles").select("*");
       setClients(profiles || []);
-      const { data: logs } = await supabase.from("workouts").select("*").order("created_at", { ascending: false });
-      setWorkouts(logs || []);
-      const { data: exs } = await supabase.from("custom_exercises").select("*")
-        .order("sort_order", { ascending: true }).order("created_at", { ascending: true });
-      setExercises(exs || []);
-      const { data: days } = await supabase.from("program_days").select("*").order("week", { ascending: true });
-      setProgramDays(days || []);
+      const logs = await fetchAll(() => supabase.from("workouts").select("*").order("created_at", { ascending: false }).order("id"));
+      setWorkouts(logs);
+      const exs = await fetchAll(() => supabase.from("custom_exercises").select("*")
+        .order("athlete_id").order("week").order("day").order("sort_order", { ascending: true }).order("created_at", { ascending: true }).order("id"));
+      setExercises(exs);
+      const days = await fetchAll(() => supabase.from("program_days").select("*").order("week", { ascending: true }).order("id"));
+      setProgramDays(days);
     } catch(e) { console.log("Coach load error:", e); }
     setLoading(false);
   };
@@ -207,13 +219,13 @@ export function CoachScreen() {
         // Editing existing day
         await supabase.from("program_days").update({ title: buildTitle, notes: buildNotes }).eq("id", editingDay.dayId);
         await supabase.from("custom_exercises").delete().eq("athlete_id", selectedClient).eq("week", buildWeek).eq("day", buildDay);
-        for (let idx = 0; idx < validExercises.length; idx++) {
-          const ex = validExercises[idx];
-          await supabase.from("custom_exercises").insert({
+        if (validExercises.length) {
+          const { error: insErr } = await supabase.from("custom_exercises").insert(validExercises.map((ex, idx) => ({
             coach_id: user.id, athlete_id: selectedClient,
             name: ex.name, sets: ex.sets, reps: ex.reps, weight: ex.weight,
             notes: ex.notes || "", day: buildDay, week: buildWeek, sort_order: idx,
-          });
+          })));
+          if (insErr) { alert("Exercises not saved: " + insErr.message); throw insErr; }
         }
         setEditingDay(null);
       } else {
@@ -235,13 +247,13 @@ export function CoachScreen() {
           sendPushToUser(selectedClient, "💪 New programme from your coach", `Week ${buildWeek} · Day ${buildDay} — ${buildTitle}`, "program", "/");
         }
 
-        for (let idx = 0; idx < validExercises.length; idx++) {
-          const ex = validExercises[idx];
-          await supabase.from("custom_exercises").insert({
+        if (validExercises.length) {
+          const { error: insErr } = await supabase.from("custom_exercises").insert(validExercises.map((ex, idx) => ({
             coach_id: user.id, athlete_id: selectedClient,
             name: ex.name, sets: ex.sets, reps: ex.reps, weight: ex.weight,
             notes: ex.notes || "", day: buildDay, week: buildWeek, sort_order: idx,
-          });
+          })));
+          if (insErr) { alert("Exercises not saved: " + insErr.message); throw insErr; }
         }
       }
 
